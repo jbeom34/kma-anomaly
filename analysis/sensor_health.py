@@ -1,7 +1,7 @@
 """풍속계 건강도: 7일 이동 풍속 0 비율로 센서 이상 징후 구간을 찾는다.
 
 사용법: python analysis/sensor_health.py [지점번호]
-기준값은 공통 모듈 kmacore.windstd 의 값 (내부망 감시 프로그램의 풍속계 건강도와 같은 값)
+기준값은 공통 모듈 kmacore.windstd 의 값
 """
 import sys
 from pathlib import Path
