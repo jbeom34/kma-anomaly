@@ -3,7 +3,7 @@
 # 사용법: ./update_recent.sh [지점번호]   (기본 159 부산)
 set -euo pipefail
 cd "$(dirname "$0")"
-STN="${1:-159}"
+STN="${1:-${KMA_STN:-159}}"
 PY="${PYTHON:-python}"
 
 echo "[1/5] 올해 자료 받기"
@@ -15,5 +15,5 @@ echo "[3/5] 결측 정리(R1~R6)"
 echo "[4/5] 기준 분포와 비교"
 "$PY" analysis/recent_compare.py "$STN"
 echo "[5/5] 풍속계 건강도"
-"$PY" analysis/sensor_health.py
+"$PY" analysis/sensor_health.py "$STN"
 echo "완료: 대시보드(http://127.0.0.1:8000)에서 '최근 자료 비교'를 확인하세요."

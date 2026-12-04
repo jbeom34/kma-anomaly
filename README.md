@@ -83,16 +83,30 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # KMA_AUTH_KEY에 기상청 API허브 인증키 입력
 
+python -m kmacore.stations                            # 지점 이름 받기(1회, 화면에 이름 표시용)
 python collector/fetch_asos_hourly.py 159 2015 2025   # 과거 자료 수집
 python collector/load_asos_to_db.py                   # 파싱 후 SQLite 적재
 python collector/clean_asos.py                        # 결측 정리(R1~R6)
-python analysis/anomaly_daily.py                      # 일 단위 이상 탐지
-python analysis/sensor_health.py                      # 풍속계 건강도
+python analysis/anomaly_daily.py 159                  # 일 단위 이상 탐지 (지점번호, 빼면 .env의 KMA_STN)
+python analysis/sensor_health.py 159                  # 풍속계 건강도
 
 ./update_recent.sh 159                                # 올해 자료 비교(최근 자료 갱신)
 
 uvicorn app.main:app --host 127.0.0.1 --port 8000     # http://localhost:8000
 ```
+
+여러 지점을 분석하려면 지점번호만 바꿔 같은 순서로 실행하면 됩니다(결과는 지점별로 쌓이고, 화면 오른쪽 위에서 지점을 고름).
+DB 위치는 `KMA_DB`, 원자료 폴더는 `KMA_RAW_DIR` 환경변수로 바꿀 수 있습니다.
+
+## 공통 모듈 (kmacore)
+`kmacore/`는 [kma-windrose](https://github.com/jbeom34/kma-windrose)와 **같은 파일**입니다. 한쪽을 고치면 다른 쪽에 그대로 복사하고 `python -m kmacore.selfcheck`로 지문이 같은지 확인합니다.
+
+| 파일 | 내용 |
+|---|---|
+| `asos.py` | API허브 ASOS 시간자료 수집·적재·결측 정리(R1~R6) |
+| `windstd.py` | 기상청 바람장미 기준, 풍속계 건강도 기준값, 분포 비교·계단 탐지 |
+| `stations.py` | 지점정보(이름·위치) 받기와 보관 |
+| `web/common.css`, `web/chart.umd.js` | 공통 화면 디자인, 그래프 라이브러리(Chart.js 4.4.1, MIT, 인터넷 없이 동작) |
 
 ## 최근 자료 갱신
 올해 1월 1일부터 어제까지의 자료를 받아 2015-2025년 기준 분포와 비교합니다. 기준 분포는 고정되어 있어 과거 결과는 바뀌지 않습니다. 실행은 `./update_recent.sh` 한 줄이며 수집, 적재, 정리, 비교, 풍속계 건강도 계산을 차례로 수행합니다.
@@ -111,6 +125,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000     # http://localhost:8000
 ## 패치 내역
 | 버전 | 날짜 | 주요 내용 |
 |---|---|---|
+| v1.3 | 2026-12-04 | 공통 모듈(kmacore), 여러 지점·DB 경로 설정, 지점 선택·이름 표시, 그래프 라이브러리 내장(내부망에서도 동작), 공통 디자인, 보안 헤더 |
 | v1.2.1 | 2026-12-04 | 빠져 있던 최근 자료 비교 코드 복구(`/api/recent`, `update_recent.sh`), 기준 연도 고정, 윈도 설치 오류 수정 |
 | v1.2 | 2026-11-25 | 올해 자료를 기준 분포와 비교하는 최근 자료 비교 |
 | v1.1 | 2026-11-24 | README 정리, 화면 캡처 |
