@@ -106,3 +106,20 @@ def sensor_health(
     sql += " ORDER BY date LIMIT ?"
     params.append(limit)
     return query(sql, params)
+
+
+@app.get("/api/recent")
+def recent(days: int = Query(30, ge=1, le=366, description="최근 며칠을 볼지(가장 최근 자료일 기준)")):
+    """올해 자료를 기준 분포(2015~2025)와 비교한 요소별 점수. analysis/recent_compare.py 결과."""
+    if not query("SELECT name FROM sqlite_master WHERE type='table' AND name='anomaly_recent'"):
+        raise HTTPException(503, "최근 자료가 없습니다. ./update_recent.sh 를 먼저 실행하세요.")
+    info = query("SELECT MIN(date) AS start, MAX(date) AS latest, MAX(baseline) AS baseline "
+                 "FROM anomaly_recent")[0]
+    if not info["latest"]:
+        raise HTTPException(503, "최근 자료 비교 결과가 비어 있습니다. ./update_recent.sh 를 다시 실행하세요.")
+    rows = query(
+        "SELECT date, element, value, median, z, pct, category FROM anomaly_recent "
+        "WHERE date > date(?, ?) ORDER BY date DESC, element",
+        (info["latest"], f"-{days} days"))
+    first = rows[-1]["date"] if rows else info["latest"]
+    return {"start": first, "latest": info["latest"], "baseline": info["baseline"], "rows": rows}

@@ -89,6 +89,8 @@ python collector/clean_asos.py                        # 결측 정리(R1~R6)
 python analysis/anomaly_daily.py                      # 일 단위 이상 탐지
 python analysis/sensor_health.py                      # 풍속계 건강도
 
+./update_recent.sh 159                                # 올해 자료 비교(최근 자료 갱신)
+
 uvicorn app.main:app --host 127.0.0.1 --port 8000     # http://localhost:8000
 ```
 
@@ -109,6 +111,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000     # http://localhost:8000
 ## 패치 내역
 | 버전 | 날짜 | 주요 내용 |
 |---|---|---|
+| v1.2.1 | 2026-12-04 | 빠져 있던 최근 자료 비교 코드 복구(`/api/recent`, `update_recent.sh`), 기준 연도 고정, 윈도 설치 오류 수정 |
 | v1.2 | 2026-11-25 | 올해 자료를 기준 분포와 비교하는 최근 자료 비교 |
 | v1.1 | 2026-11-24 | README 정리, 화면 캡처 |
 | v1.0 | 2026-11-24 | 수집·정리, 일 단위 이상 탐지, 풍속계 건강도, 웹 대시보드 |

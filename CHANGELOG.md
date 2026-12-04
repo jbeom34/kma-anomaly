@@ -3,7 +3,15 @@
 이 프로젝트의 버전별 변경 내역입니다. 최신 버전이 위에 있습니다.
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 참고했습니다.
 
-## [Unreleased]
+## [v1.2.1] - 2026-12-04
+### 수정
+- v1.2 '최근 자료 비교'의 코드가 저장소에 빠져 있던 것을 복구 (대시보드 '최근 자료 비교' 표가 404 오류를 내던 문제)
+  - `collector/fetch_recent.py`: 올해 1월 1일부터 어제까지 자료 수집
+  - `analysis/recent_compare.py`: 기준 분포(2015~2025)와 비교해 `anomaly_recent` 테이블에 저장
+  - `/api/recent`: 최근 N일(7·30·90·366) 요소별 점수
+  - `update_recent.sh`: 수집 → 적재 → 정리 → 비교 → 풍속계 건강도를 한 번에 실행
+- `analysis/anomaly_daily.py`가 기준 연도(2015~2025)만 읽도록 고정. 최근 자료를 넣은 뒤 다시 실행해도 과거 결과가 바뀌지 않음
+- `requirements.txt`: uvloop를 윈도에서는 설치하지 않도록 조건 추가 (윈도에서 설치 실패하던 문제)
 ### 문서
 - 만든 이유, 패치 내역 항목을 README에 추가
 - `CHANGELOG.md` 추가
