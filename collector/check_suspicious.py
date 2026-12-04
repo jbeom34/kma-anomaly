@@ -1,10 +1,14 @@
 """의심 값 점검: 기온 -9.0, 기압변화 -9.0, 강수 '불명' 구간의 성격."""
-import sqlite3
+import sys
+from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from kmacore import asos  # noqa: E402
+
 pd.set_option("display.width", 200)
-with sqlite3.connect("data/kma.db") as conn:
+with asos.connect(readonly=True) as conn:
     raw = pd.read_sql("SELECT * FROM asos_hourly", conn)
     cln = pd.read_sql("SELECT * FROM asos_hourly_clean", conn)
 

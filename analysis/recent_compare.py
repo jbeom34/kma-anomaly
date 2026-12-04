@@ -6,7 +6,6 @@
 
 사용법: python analysis/recent_compare.py [지점번호] [연도]
 """
-import sqlite3
 import sys
 from datetime import date
 
@@ -14,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from anomaly_daily import (BASE_FIRST, BASE_LAST, LOG_ELEMENTS, MIN_BASE, STN, WINDOW, Z_LIMIT,
-                           classify, day_of_year_365, load_hourly, to_daily)
+                           classify, day_of_year_365, load_hourly, save_station, to_daily)
 
 
 def score_recent(target, base):
@@ -64,8 +63,7 @@ def main():
     res["ws_suspect_hours"] = res["date"].map(sus).fillna(0).astype(int)
     res["category"] = classify(res) if len(res) else []
     res["baseline"] = f"{BASE_FIRST}-{BASE_LAST}"
-    with sqlite3.connect("data/kma.db") as conn:
-        res.to_sql("anomaly_recent", conn, if_exists="replace", index=False)
+    save_station(res, "anomaly_recent", stn)
 
     days = res["date"].nunique()
     print(f"{year}년 {days}일 비교 (기준 {BASE_FIRST}~{BASE_LAST}), 기준 초과 {int(res['flag'].sum())}건")

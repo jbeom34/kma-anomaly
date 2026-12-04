@@ -1,9 +1,13 @@
 """asos_hourly_clean에서 행 자체가 없는 시각을 찾아 연속 구간으로 묶어 보여준다."""
-import sqlite3
+import sys
+from pathlib import Path
 
 import pandas as pd
 
-with sqlite3.connect("data/kma.db") as conn:
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from kmacore import asos  # noqa: E402
+
+with asos.connect(readonly=True) as conn:
     df = pd.read_sql("SELECT STN, TM FROM asos_hourly_clean", conn)
 
 for stn, g in df.groupby("STN"):
