@@ -79,6 +79,7 @@ Python(requests, pandas, numpy) · SQLite · FastAPI · Chart.js · WSL2(Ubuntu)
 
 ## 실행 방법
 ```bash
+git clone https://github.com/kma-develop/kma-anomaly.git && cd kma-anomaly
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # KMA_AUTH_KEY에 기상청 API허브 인증키 입력
@@ -99,7 +100,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000     # http://localhost:8000
 DB 위치는 `KMA_DB`, 원자료 폴더는 `KMA_RAW_DIR` 환경변수로 바꿀 수 있습니다.
 
 ## 공통 모듈 (kmacore)
-`kmacore/`는 [kma-windrose](https://github.com/jbeom34/kma-windrose)와 **같은 파일**입니다. 한쪽을 고치면 다른 쪽에 그대로 복사하고 `python -m kmacore.selfcheck`로 지문이 같은지 확인합니다.
+`kmacore/`는 [kma-windrose](https://github.com/kma-develop/kma-windrose)와 **같은 파일**입니다. 한쪽을 고치면 다른 쪽에 그대로 복사하고 `python -m kmacore.selfcheck`로 지문이 같은지 확인합니다.
 
 | 파일 | 내용 |
 |---|---|
