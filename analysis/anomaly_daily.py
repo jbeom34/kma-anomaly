@@ -9,6 +9,7 @@ WINDOW = 7             # 같은 날짜 앞뒤 며칠을 기준 구간으로 쓸�
 MIN_VALID_HOURS = 20   # 하루 중 유효 시간이 이보다 적으면 그날은 제외
 MIN_BASE = 30          # 기준 표본이 이보다 적으면 점수를 내지 않음
 Z_LIMIT = 3.0          # |z|가 이 값 이상이면 이상
+BASE_FIRST, BASE_LAST = 2015, 2025   # 기준 분포 연도. 최근 자료를 넣어도 기준(과거 결과)은 바뀌지 않음
 LOG_ELEMENTS = {"WS_mean"}  # 오른쪽으로 치우친 분포라 로그를 취해서 비교
 SPECS = {
     "TA_mean": ("TA", "mean"), "TA_max": ("TA", "max"), "TA_min": ("TA", "min"),
@@ -18,12 +19,18 @@ SPECS = {
 CHECK_DAYS = ["2018-01-25", "2018-08-01", "2020-09-03", "2020-09-07", "2022-09-06"]
 
 
-def load_hourly(stn):
+def load_hourly(stn, first_year=None, last_year=None):
+    """정리된 시간자료를 읽는다. 연도를 주면 그 기간만 읽는다."""
+    sql = "SELECT TM, TA, HM, WS, PS, WS_SUSPECT FROM asos_hourly_clean WHERE STN = ?"
+    params = [stn]
+    if first_year:
+        sql += " AND TM >= ?"
+        params.append(f"{first_year}-01-01 00:00:00")
+    if last_year:
+        sql += " AND TM <= ?"
+        params.append(f"{last_year}-12-31 23:59:59")
     with sqlite3.connect("data/kma.db") as conn:
-        df = pd.read_sql(
-            "SELECT TM, TA, HM, WS, PS, WS_SUSPECT FROM asos_hourly_clean WHERE STN = ?",
-            conn, params=(stn,),
-        )
+        df = pd.read_sql(sql, conn, params=params)
     df["TM"] = pd.to_datetime(df["TM"])
     return df.set_index("TM").sort_index()
 
@@ -83,7 +90,7 @@ def classify(res):
 
 
 def main():
-    h = load_hourly(STN)
+    h = load_hourly(STN, BASE_FIRST, BASE_LAST)
     d = to_daily(h)
     sus = h["WS_SUSPECT"].groupby(h.index.strftime("%Y-%m-%d")).sum()
     print(f"일 자료 {len(d)}일 (유효 시간 {MIN_VALID_HOURS}시간 미만인 날은 해당 요소에서 제외)")
